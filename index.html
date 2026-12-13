@@ -1411,6 +1411,51 @@
         }
       }
 
+      // Data Migration from version 1 (kradannote_records) to version 2 (kradannote_notebooks_v2)
+      const oldFlatRecords = localStorage.getItem("kradannote_records");
+      if (oldFlatRecords && (!notebooks || notebooks.length === 0 || !localStorage.getItem("kradannote_migrated"))) {
+        try {
+          const parsedOld = JSON.parse(oldFlatRecords);
+          if (Array.isArray(parsedOld) && parsedOld.length > 0) {
+            const migratedPages = parsedOld.map(op => {
+              const opTitle = op.metadata ? (op.metadata.title || op.metadata.albumTitle || op.metadata.chapter || "บันทึกที่โอนย้าย") : "บันทึกที่โอนย้าย";
+              const opDate = op.metadata ? (op.metadata.date || "") : "";
+              const opChapter = op.metadata ? (op.metadata.chapter || "") : "";
+              return {
+                id: op.id || Date.now() + Math.random(),
+                title: opTitle,
+                date: opDate,
+                chapter: opChapter,
+                content: op.content || "",
+                isCollapsed: op.isCollapsed || false,
+                allowCopy: op.allowCopy !== false,
+                isEditable: true,
+                timestamp: op.timestamp || new Date().toISOString()
+              };
+            });
+
+            const migratedNotebook = {
+              id: 999999999,
+              title: "สมุดโน้ตที่โอนย้ายจากเวอร์ชันก่อน 📂",
+              type: "other",
+              coverType: "color",
+              coverVal: "#1e293b",
+              pages: migratedPages
+            };
+
+            const hasMigratedAlready = notebooks.some(n => n.id === 999999999);
+            if (!hasMigratedAlready) {
+              notebooks.unshift(migratedNotebook);
+              localStorage.setItem("kradannote_migrated", "true");
+              localStorage.setItem("kradannote_initialized", "true");
+              saveToLocalStorage();
+            }
+          }
+        } catch (err) {
+          console.error("การโอนย้ายข้อมูลเดิมล้มเหลว:", err);
+        }
+      }
+
       // Fallback/Mock sample data to look professional if empty and never initialized
       if (!hasInitialized && (!notebooks || notebooks.length === 0)) {
         notebooks = [
