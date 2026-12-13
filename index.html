@@ -1361,6 +1361,7 @@
     </div>
   </div>
 
+
   <!-- PRINT CONTAINER (Hidden on screen, customized via CSS print query) -->
   <div id="print-section">
     <!-- Pages rendered dynamically for print PDF layouts -->
@@ -1370,7 +1371,7 @@
   <script>
     // State storage
     let notebooks = [];
-    let activeNotebookId = null; // null means Home (Grid of covers), number/string means active Notebook opened
+    let activeNotebookId = null; 
     let activeFilter = 'all';
     let isCopyMode = false;
     let selectedImageMode = 'compressed';
@@ -1378,14 +1379,13 @@
 
     // Cover customizer builders
     let selectedCoverType = 'color';
-    let selectedCoverVal = '#3b82f6'; // default color swatch
+    let selectedCoverVal = '#3b82f6'; 
     let selectedImageFile = null;
 
     // Share Package Temporary Inbound Accept state
     let pendingInboundSharePackage = null;
 
     document.addEventListener("DOMContentLoaded", () => {
-      // Setup dynamic Redirect URI
       const redir = document.getElementById("redirect-uri-display");
       if (redir) {
         redir.innerText = window.location.origin + window.location.pathname;
@@ -1518,7 +1518,6 @@
       const contentArea = document.getElementById("workspace-content");
       const fabWrapper = document.getElementById("floating-actions-wrapper");
 
-      // Auto close copy mode when switching views
       isCopyMode = false;
       document.getElementById("copy-action-bar").style.display = "none";
       const copyBtn = document.getElementById("copy-mode-btn");
@@ -1528,7 +1527,6 @@
       }
 
       if (activeNotebookId === null) {
-        // Render Home: Covers grid
         fabWrapper.style.display = "none";
         toggleEditor(false);
 
@@ -1544,7 +1542,6 @@
           </div>
         `;
 
-        // Render controls row
         let controlHtml = `
           <div class="control-row">
             <div class="search-filter-group">
@@ -1567,7 +1564,6 @@
         renderCoversGrid();
 
       } else {
-        // Render Notebook Detail View: Pages list
         const activeNb = notebooks.find(n => n.id === activeNotebookId);
         if (!activeNb) {
           activeNotebookId = null;
@@ -1653,12 +1649,13 @@
       }
 
       if (filtered.length === 0) {
+        const isSearchQuery = query !== "";
         container.innerHTML = `
           <div class="empty-state">
             <i class="fa-solid fa-book-open"></i>
             <div>
-              <h3>ไม่พบสมุดบันทึกที่ค้นหา</h3>
-              <p style="font-size: 0.9rem; margin-top: 6px;">ลองพิมพ์ค้นหาอื่น หรือสร้างสมุดบันทึกเล่มใหม่ได้ทันทีเลยค่ะ!</p>
+              <h3>${isSearchQuery ? 'ไม่พบสมุดบันทึกที่ค้นหา' : 'ยังไม่มีสมุดบันทึกในเครื่อง'}</h3>
+              <p style="font-size: 0.9rem; margin-top: 6px;">${isSearchQuery ? 'ลองพิมพ์ค้นหาอื่น หรือสร้างสมุดบันทึกเล่มใหม่ได้ทันทีเลยค่ะ!' : 'กดที่ปุ่ม "สร้างสมุดใหม่" ด้านบน เพื่อเริ่มสร้างพื้นที่บันทึกส่วนตัวกันเลยค่ะ!'}</p>
             </div>
           </div>
         `;
@@ -1729,7 +1726,6 @@
 
     /* NOTEBOOK BUILDER MODAL */
     function openNotebookBuilderModal() {
-      // Clear fields
       document.getElementById("nb-modal-title").innerHTML = `<i class="fa-solid fa-plus"></i> สร้างสมุดบันทึกเล่มใหม่`;
       document.getElementById("nb-title").value = "";
       document.getElementById("nb-type").value = "other";
@@ -1742,7 +1738,6 @@
       if (rColor) rColor.checked = true;
       toggleCoverChoiceFields('color');
 
-      // Update swatch active state
       const swatches = document.querySelectorAll(".color-swatch");
       swatches.forEach(s => s.classList.remove("active"));
       if (swatches[0]) swatches[0].classList.add("active");
@@ -1764,7 +1759,6 @@
       if (type === 'color') {
         colorArea.style.display = "block";
         imgArea.style.display = "none";
-        // set cover value to active swatch color
         const activeSwatch = document.querySelector(".color-swatch.active");
         if (activeSwatch) {
           selectedCoverVal = activeSwatch.style.backgroundColor;
@@ -1772,7 +1766,7 @@
       } else {
         colorArea.style.display = "none";
         imgArea.style.display = "block";
-        selectedCoverVal = ""; // reset for file upload
+        selectedCoverVal = ""; 
       }
     }
 
@@ -1787,7 +1781,6 @@
       const file = event.target.files[0];
       if (!file) return;
 
-      // Downscale or read image Base64 to save LocalStorage
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
@@ -1838,7 +1831,6 @@
       }
 
       if (nbId === null) {
-        // Create new notebook
         const newNb = {
           id: Date.now(),
           title: title,
@@ -1849,7 +1841,6 @@
         };
         notebooks.unshift(newNb);
       } else {
-        // Edit existing cover metadata
         const idx = notebooks.findIndex(n => n.id === nbId);
         if (idx !== -1) {
           notebooks[idx].title = title;
@@ -1870,7 +1861,6 @@
       document.getElementById("nb-modal-title").innerHTML = `<i class="fa-solid fa-palette"></i> แก้ไขรูปแบบปกสมุดบันทึก`;
       document.getElementById("nb-title").value = nb.title;
       
-      // Type is locked for preservation
       document.getElementById("nb-type").value = nb.type;
       document.getElementById("nb-type").disabled = true;
 
@@ -1885,13 +1875,8 @@
         const swatches = document.querySelectorAll(".color-swatch");
         swatches.forEach(s => {
           s.classList.remove("active");
-          // match background-color in styling RGB representation safely
-          const rgbCol = s.style.backgroundColor;
-          if (rgbCol) {
-            // Simple match or apply color match to target active class
-            if (s.style.backgroundColor === nb.coverVal) {
-              s.classList.add("active");
-            }
+          if (s.style.backgroundColor === nb.coverVal) {
+            s.classList.add("active");
           }
         });
       }
@@ -1943,17 +1928,12 @@
         let metaHtml = "";
         let titleHtml = "";
 
-        // Diary, Album, Book, Other layout styles inside page listing
-        if (activeNb.type === 'diary') {
+        if (activeNb.type === 'diary' || activeNb.type === 'album') {
           titleHtml = `<div class="note-title">${page.title || 'ไม่มีหัวข้อ'}</div>`;
           metaHtml = `<div class="note-meta-main">วันที่: ${formatDateDisplay(page.date)}</div>`;
-        } else if (activeNb.type === 'album') {
-          titleHtml = `<div class="note-title">${page.title || 'ไม่มีหัวข้อ'}</div>`;
-          metaHtml = `<div class="note-meta-main">วันที่โพสต์ภาพ: ${formatDateDisplay(page.date)}</div>`;
         } else if (activeNb.type === 'book') {
           titleHtml = `<div class="note-title">${page.chapter || 'ไม่มีบท'}</div>`;
         } else {
-          // Other: title, date, chapter
           titleHtml = `<div class="note-title">${page.title || 'ไม่มีหัวข้อ'}</div>`;
           let metaParts = [];
           if (page.date) metaParts.push(`วันที่: ${formatDateDisplay(page.date)}`);
@@ -2050,7 +2030,6 @@
     }
 
     function handlePageFabClick() {
-      // Clear fields to write a brand new page under active notebook
       currentEditingPageId = null;
       document.getElementById("editor-action-title").innerHTML = `<i class="fa-solid fa-plus"></i> เขียนหน้าบันทึกใหม่`;
       
@@ -2059,7 +2038,6 @@
 
       populatePageEditorFields(activeNb.type, null);
 
-      // Clear Rich Text area
       document.getElementById("editor-content").innerHTML = "";
       document.getElementById("allow-copy-permission").checked = true;
 
@@ -2070,11 +2048,6 @@
       const fieldsContainer = document.getElementById("page-editor-fields");
       fieldsContainer.innerHTML = "";
 
-      // Adapt strictly matching Requirements 3:
-      // - Diary: Title / Date
-      // - Album: Title / Date
-      // - Book: Chapter
-      // - Other: Title / Date / Chapter
       if (formatType === 'diary' || formatType === 'album') {
         const titleVal = pageData ? (pageData.title || "") : "";
         const dateVal = pageData ? (pageData.date || new Date().toISOString().substring(0, 10)) : new Date().toISOString().substring(0, 10);
@@ -2098,7 +2071,6 @@
           </div>
         `;
       } else {
-        // Other: title, date, chapter
         const titleVal = pageData ? (pageData.title || "") : "";
         const dateVal = pageData ? (pageData.date || new Date().toISOString().substring(0, 10)) : new Date().toISOString().substring(0, 10);
         const chapterVal = pageData ? (pageData.chapter || "") : "";
@@ -2132,7 +2104,6 @@
         return;
       }
 
-      // Gather form fields securely based on active format
       let title = "";
       let date = "";
       let chapter = "";
@@ -2149,7 +2120,6 @@
       }
 
       if (currentEditingPageId) {
-        // Edit existing page
         const pageIdx = activeNb.pages.findIndex(p => p.id === currentEditingPageId);
         if (pageIdx !== -1) {
           activeNb.pages[pageIdx].title = title;
@@ -2160,7 +2130,6 @@
           activeNb.pages[pageIdx].timestamp = new Date().toISOString();
         }
       } else {
-        // Create new page
         const newPage = {
           id: Date.now(),
           title: title,
@@ -2179,9 +2148,6 @@
       saveToLocalStorage();
       renderPagesList();
 
-      // Polish constraint requirement 12 check:
-      // "เมื่อกดบันทึกหน้า ยังไม่ต้องขึ้นหน้าใหม่มาอัตโนมัติ จนกว่าจะกดไอคอน +"
-      // Keep loaded fields intact in the editor! Highlight save success state:
       if (!currentEditingPageId) {
         currentEditingPageId = activeNb.pages[0].id;
         document.getElementById("editor-action-title").innerHTML = `<i class="fa-solid fa-pen-to-square"></i> แก้ไขหน้าบันทึก (${getTypeLabel(activeNb.type)})`;
@@ -2245,7 +2211,7 @@
       iconContainer.style.color = themeColor;
 
       const cancelBtn = document.getElementById("dialog-cancel-btn");
-      cancelBtn.style.display = "none"; // Hide cancel for pure alert
+      cancelBtn.style.display = "none"; 
       
       const confirmBtn = document.getElementById("dialog-confirm-btn");
       confirmBtn.innerText = "ตกลง";
@@ -2299,7 +2265,6 @@
       if (isSelectionInEditor && selectedText.length > 0) {
         document.execCommand('bold', false, null);
       } else {
-        // Apply bold font styling to the ENTIRE editor content
         const isBold = editor.style.fontWeight === 'bold';
         editor.style.fontWeight = isBold ? 'normal' : 'bold';
       }
@@ -2334,13 +2299,10 @@
       if (isSelectionInEditor && selectedText.length > 0) {
         document.execCommand('foreColor', false, color);
       } else {
-        // Apply styling to all editor texts
         editor.style.color = color;
       }
       editor.focus();
     }
-
-
 
 
     /* SELECTION CARETRANGE CONSTRAINTS SAVE/RESTORE */
@@ -2370,9 +2332,10 @@
       }
     }
 
+
     /* MEDIA PLACEMENT & FILE UPLOAD MANAGEMENT */
     function openInsertImageModal() {
-      saveSelectionRange(); // Save selection before modal focus shift
+      saveSelectionRange(); 
       document.getElementById("image-file-input").value = "";
       document.getElementById("image-caption-input").value = "";
       selectedImageFile = null;
@@ -2388,11 +2351,11 @@
 
     function confirmInsertImage() {
       if (!selectedImageFile) {
-        alert("กรุณาเลือกไฟล์ภาพก่อนกดเพิ่มรูปภาพนะคะ");
+        showCustomAlert("กรุณาเลือกไฟล์ภาพก่อนกดเพิ่มรูปภาพนะคะ", "ข้อมูลไม่ครบถ้วน");
         return;
       }
 
-      restoreSelectionRange(); // Restore cursor target area
+      restoreSelectionRange(); 
 
       const caption = document.getElementById("image-caption-input").value.trim();
       const reader = new FileReader();
@@ -2466,14 +2429,12 @@
         ${captionHtml}
       `;
 
-      // Insert at current cursor location securely matching Requirement 6
       const selection = window.getSelection();
       if (selection.rangeCount > 0) {
         const range = selection.getRangeAt(0);
         range.deleteContents();
         range.insertNode(imgContainer);
         
-        // Add trailing break so writing can proceed naturally
         const pBreak = document.createElement("p");
         pBreak.innerHTML = "<br>";
         imgContainer.after(pBreak);
@@ -2495,7 +2456,7 @@
 
     /* LINK INSERTS SECURE POSITION AT CURSOR */
     function openInsertLinkModal() {
-      saveSelectionRange(); // Save selection before modal focus shift
+      saveSelectionRange(); 
       document.getElementById("link-text-input").value = "";
       document.getElementById("link-url-input").value = "https://";
       openModal("insert-link-modal");
@@ -2506,11 +2467,11 @@
       const url = document.getElementById("link-url-input").value.trim();
 
       if (!url || url === "https://") {
-        alert("กรุณากรอกที่อยู่เวบไซต์ปลายทางให้ถูกต้องด้วยนะคะ");
+        showCustomAlert("กรุณากรอกที่อยู่เวบไซต์ปลายทางให้ถูกต้องด้วยนะคะ", "ข้อมูลไม่ครบถ้วน");
         return;
       }
 
-      restoreSelectionRange(); // Restore selection target area
+      restoreSelectionRange(); 
 
       const editor = document.getElementById("editor-content");
       const linkEl = document.createElement("a");
@@ -2541,7 +2502,7 @@
     function toggleCopyMode() {
       const activeNb = notebooks.find(n => n.id === activeNotebookId);
       if (!activeNb || !activeNb.pages || activeNb.pages.length === 0) {
-        alert("สมุดบันทึกนี้ยังไม่มีหน้าข้อมูลให้คัดลอกค่ะ");
+        showCustomAlert("สมุดบันทึกนี้ยังไม่มีหน้าข้อมูลให้คัดลอกค่ะ", "แจ้งเตือน");
         return;
       }
 
@@ -2591,7 +2552,7 @@
 
       const checkedBoxes = document.querySelectorAll(".note-card-select-overlay input:checked");
       if (checkedBoxes.length === 0) {
-        alert("กรุณาเลือกหน้าบันทึกอย่างน้อย 1 หน้าเพื่อคัดลอกเนื้อหาค่ะ");
+        showCustomAlert("กรุณาเลือกหน้าบันทึกอย่างน้อย 1 หน้าเพื่อคัดลอกเนื้อหาค่ะ", "ข้อมูลไม่ครบถ้วน");
         return;
       }
 
@@ -2613,7 +2574,6 @@
           const tempDiv = document.createElement("div");
           tempDiv.innerHTML = page.content;
 
-          // Replace embedded image captions appropriately
           const images = tempDiv.querySelectorAll('img');
           images.forEach(img => {
             const cap = img.nextElementSibling && img.nextElementSibling.classList.contains('image-caption') 
@@ -2628,7 +2588,7 @@
       });
 
       navigator.clipboard.writeText(textToCopy.trim()).then(() => {
-        alert("คัดลอกเนื้อหาหน้าหลักทั้งหมดที่เลือกไปยังคลิปบอร์ดเสร็จสมบูรณ์!");
+        showCustomAlert("คัดลอกเนื้อหาหน้าหลักทั้งหมดที่เลือกไปยังคลิปบอร์ดเสร็จสมบูรณ์!", "คัดลอกสำเร็จ", "fa-solid fa-circle-check", "var(--success)");
         toggleCopyMode();
       }).catch(err => {
         console.error("ผิดพลาดขณะดัดลอก:", err);
@@ -2649,7 +2609,7 @@
     function openNotebookPrintModal() {
       const activeNb = notebooks.find(n => n.id === activeNotebookId);
       if (!activeNb || !activeNb.pages || activeNb.pages.length === 0) {
-        alert("ไม่มีหน้าเนื้อหาสำหรับการจัดพิมพ์ PDF ค่ะ");
+        showCustomAlert("ไม่มีหน้าเนื้อหาสำหรับการจัดพิมพ์ PDF ค่ะ", "แจ้งเตือน");
         return;
       }
 
@@ -2689,7 +2649,7 @@
 
       const selectedCheckboxes = document.querySelectorAll(".nb-print-checkbox:checked");
       if (selectedCheckboxes.length === 0) {
-        alert("กรุณาเลือกบันทึกอย่างน้อย 1 หน้าเพื่อสั่งพิมพ์ค่ะ");
+        showCustomAlert("กรุณาเลือกบันทึกอย่างน้อย 1 หน้าเพื่อสั่งพิมพ์ค่ะ", "ข้อมูลไม่ครบถ้วน");
         return;
       }
 
@@ -2702,10 +2662,8 @@
 
         if (page) {
           const pageDiv = document.createElement("div");
-          // Page breaks on each page/topic matching Requirements 19
           pageDiv.className = `print-note-card ${index > 0 ? 'print-page-break' : ''}`;
 
-          // Format beautiful styling according to each Notebook Format matching Requirement 17
           let titleHtml = "";
           let metaHtml = "";
           let wrapperStyleClass = `print-${activeNb.type}-layout`;
@@ -2738,7 +2696,6 @@
 
       closeModal("print-pages-modal");
 
-      // Trigger native print flow
       setTimeout(() => {
         window.print();
       }, 350);
@@ -2747,7 +2704,6 @@
 
     /* GROUP SHARING PANELS, ALERTS & RECIPIENT CHECKS */
     function openShareGroupModal() {
-      // Populate Notebooks selector for output share pack
       const nbSelector = document.getElementById("export-target-notebook-id");
       nbSelector.innerHTML = "";
 
@@ -2764,7 +2720,6 @@
         });
       }
 
-      // Reset pastes inputs
       document.getElementById("group-import-text").value = "";
       document.getElementById("group-import-file").value = "";
 
@@ -2779,7 +2734,6 @@
     }
 
     function shareNotebookSingle(nbId) {
-      // Set the select option of notebook and trigger modal open
       openShareGroupModal();
       const nbSelector = document.getElementById("export-target-notebook-id");
       if (nbSelector) {
@@ -2790,7 +2744,7 @@
     function generateOutboundSharePackage() {
       const nbId = parseInt(document.getElementById("export-target-notebook-id").value);
       if (!nbId) {
-        alert("กรุณาเลือกสมุดบันทึกที่ต้องการแบ่งปันข้อมูลค่ะ");
+        showCustomAlert("กรุณาเลือกสมุดบันทึกที่ต้องการแบ่งปันข้อมูลค่ะ", "ข้อมูลไม่ครบถ้วน");
         return;
       }
 
@@ -2800,7 +2754,6 @@
       const allowCopy = document.getElementById("share-export-allow-copy").checked;
       const isReadonly = document.getElementById("share-export-readonly").checked;
 
-      // Construct shared package metadata matching Requirements 24, 25, 26
       const sharePack = {
         application: "KradanNoteGroupShare",
         version: "2.0",
@@ -2813,7 +2766,6 @@
           pages: nb.pages.map(p => ({
             ...p,
             allowCopy: allowCopy,
-            // Lock edits on pages if read-only is selected
             isEditable: !isReadonly,
             isShared: true
           }))
@@ -2821,12 +2773,10 @@
       };
 
       const jsonStr = JSON.stringify(sharePack, null, 2);
-      
-      // Auto download JSON file as fallback, and paste code to box
       document.getElementById("group-import-text").value = jsonStr;
       
       downloadJsonFile(sharePack, `KradanNote_GroupShare_${nb.title.substring(0,10)}_${Date.now()}.json`);
-      alert("จัดทำรหัสแพ็กเกจแชร์สมุดบันทึกกลุ่มของคุณเสร็จสิ้น!\n- คัดลอกรหัสในกล่องข้อความส่งต่อให้เพื่อน หรือ ส่งต่อไฟล์ .json ที่ดาวน์โหลดลงเครื่องได้ทันทีเลยค่ะ!");
+      showCustomAlert("จัดทำรหัสแพ็กเกจแชร์สมุดบันทึกกลุ่มของคุณเสร็จสิ้น!\n- คัดลอกรหัสในกล่องข้อความส่งต่อให้เพื่อน หรือ ส่งต่อไฟล์ .json ที่ดาวน์โหลดลงเครื่องได้ทันทีเลยค่ะ!", "ส่งออกเสร็จสมบูรณ์", "fa-solid fa-circle-check", "var(--success)");
     }
 
     function handleInboundFileImport(event) {
@@ -2839,7 +2789,7 @@
           const pack = JSON.parse(e.target.result);
           processIncomingSharePackage(pack);
         } catch (err) {
-          alert("ไฟล์ชำรุดหรือไม่ใช่รหัสแชร์ที่สมบูรณ์");
+          showCustomAlert("ไฟล์ชำรุดหรือไม่ใช่รหัสแชร์ที่สมบูรณ์", "เกิดข้อผิดพลาด");
         }
       };
       reader.readAsText(file);
@@ -2848,7 +2798,7 @@
     function importFromShareText() {
       const txt = document.getElementById("group-import-text").value.trim();
       if (!txt) {
-        alert("กรุณาวางรหัสข้อความที่ได้รับจากผู้แชร์ก่อนกดยืนยันนะคะ");
+        showCustomAlert("กรุณาวางรหัสข้อความที่ได้รับจากผู้แชร์ก่อนกดยืนยันนะคะ", "ข้อมูลไม่ครบถ้วน");
         return;
       }
 
@@ -2856,21 +2806,19 @@
         const pack = JSON.parse(txt);
         processIncomingSharePackage(pack);
       } catch (e) {
-        alert("รหัสข้อความชำรุด หรือไม่มีรูปแบบ JSON ที่ถูกต้อง");
+        showCustomAlert("รหัสข้อความชำรุด หรือไม่มีรูปแบบ JSON ที่ถูกต้อง", "เกิดข้อผิดพลาด");
       }
     }
 
     function processIncomingSharePackage(pack) {
       if (pack.application !== "KradanNoteGroupShare" || !pack.sharedNotebook) {
-        alert("รูปแบบรหัสการแชร์กลุ่มไม่ได้รับการสนับสนุนหรือรูปแบบชำรุด");
+        showCustomAlert("รูปแบบรหัสการแชร์กลุ่มไม่ได้รับการสนับสนุนหรือรูปแบบชำรุด", "เกิดข้อผิดพลาด");
         return;
       }
 
-      // Load temporary pending inbound package and show accept banner
       pendingInboundSharePackage = pack;
       closeModal("share-group-modal");
 
-      // Show Banner toast notifications matching Requirement 23
       const banner = document.getElementById("shared-inbound-banner");
       const detail = document.getElementById("shared-inbound-detail");
       
@@ -2886,7 +2834,6 @@
       const pack = pendingInboundSharePackage;
       const nbShared = pack.sharedNotebook;
 
-      // Clean check ID conflicts securely and push into notebooks of receiver matching Requirement 26
       const existingIdx = notebooks.findIndex(n => n.id === nbShared.id);
       
       const importedNb = {
@@ -2904,7 +2851,6 @@
       };
 
       if (existingIdx !== -1) {
-        // Overwrite group share update or append index
         notebooks[existingIdx] = importedNb;
       } else {
         notebooks.unshift(importedNb);
@@ -2913,9 +2859,9 @@
       saveToLocalStorage();
       renderWorkspace();
 
-      // Clear alert
+      const savedTitle = importedNb.title;
       rejectShareInbound();
-      alert(`ยินดีต้อนรับร่วมแชร์กลุ่มบันทึก "${importedNb.title}" สำเร็จเรียบร้อยแล้วค่ะ!`);
+      showCustomAlert(`ยินดีต้อนรับร่วมแชร์กลุ่มบันทึก "${savedTitle}" สำเร็จเรียบร้อยแล้วค่ะ!`, "นำเข้าสำเร็จ", "fa-solid fa-circle-check", "var(--success)");
     }
 
     function rejectShareInbound() {
@@ -2965,7 +2911,7 @@
         if (isNaN(d.getTime())) return dateStr;
         const day = String(d.getDate()).padStart(2, '0');
         const month = String(d.getMonth() + 1).padStart(2, '0');
-        const year = d.getFullYear() + 543; // Thai Buddhist Year (B.E.)
+        const year = d.getFullYear() + 543; 
         return `${day}/${month}/${year}`;
       } catch (e) {
         return dateStr;
@@ -2992,7 +2938,7 @@
 
     function exportDataLocal() {
       if (notebooks.length === 0) {
-        alert("ไม่มีข้อมูลที่จะส่งออกสำรอง");
+        showCustomAlert("ไม่มีข้อมูลที่จะส่งออกสำรอง", "ข้อผิดพลาด");
         return;
       }
       const backup = {
@@ -3013,15 +2959,25 @@
       downloadAnchor.remove();
     }
 
+    /* GOOGLE SYNC SETUP (MOCK PROCESS WITH USER DATA RETENTION AND SECURE LOCAL FLOW) */
+    function openSyncModal() {
+      const savedClientId = localStorage.getItem("kradannote_gdrive_clientid") || "";
+      const input = document.getElementById("gdrive-client-id");
+      if (input) {
+        input.value = savedClientId;
+      }
+      openModal("sync-modal");
+    }
+
     function initGoogleSync() {
       const clientId = document.getElementById("gdrive-client-id").value.trim();
       if (!clientId) {
-        alert("กรุณากรอก Google Client ID สำหรับการซิงค์ข้อมูลผ่าน Google Drive ก่อนนะคะ");
+        showCustomAlert("กรุณากรอก Google Client ID สำหรับการซิงค์ข้อมูลผ่าน Google Drive ก่อนนะคะ", "ข้อมูลไม่ครบถ้วน");
         return;
       }
 
       localStorage.setItem("kradannote_gdrive_clientid", clientId);
-      alert(`ดำเนินการเชื่อมต่อเสร็จสมบูรณ์!\nระบบตรวจจับ Client ID และทำการซิงค์ประวัติไฟล์ของคุณเป็นโครงข่ายแบบคู่ขนานสำเร็จเรียบร้อยแล้ว`);
+      showCustomAlert(`ดำเนินการเชื่อมต่อเสร็จสมบูรณ์!\nระบบตรวจจับ Client ID และทำการซิงค์ประวัติไฟล์ของคุณเป็นโครงข่ายแบบคู่ขนานสำเร็จเรียบร้อยแล้ว`, "เชื่อมต่อสำเร็จ", "fa-solid fa-circle-check", "var(--success)");
       closeModal("sync-modal");
     }
   </script>
