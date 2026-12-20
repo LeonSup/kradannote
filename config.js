@@ -1,2 +1,2 @@
-export const SUPABASE_URL = 'https://yimocmuvriizfbqtznol.supabase.co';
-export const SUPABASE_ANON_KEY = 'sb_publishable_p5NA_yV66EwjUUhlvJdcXg_gkcY31YX';
+export const SUPABASE_URL = 'https://qjdjjghcixvkbprgvsek.supabase.co';
+export const SUPABASE_ANON_KEY = 'sb_publishable_WVoXumWK0RnCx1NdkbQSlQ_z9S2JK0r';
